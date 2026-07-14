@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Votar — Premios Idolo</title>
+<link rel="stylesheet" href="design.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="ranking.html">Ranking en vivo</a>
+      <a href="votar.html" class="active">Votar</a>
+      <a href="criterios.html">Criterios</a>
+      <a href="sponsors.html">Sponsors</a>
+    </div>
+    <div class="nav-cta">
+      <span id="session-chip"></span>
+      <a href="inscripcion.html" class="btn btn-primary btn-sm">Inscribir mi perfil</a>
+    </div>
+  </div>
+</nav>
+
+<section style="padding-bottom:0;">
+  <div class="container">
+    <div id="phase-tag"></div>
+    <h1 style="margin-top:14px;font-size:2.2rem;" id="page-title">Votá por tu creador favorito</h1>
+    <p id="page-sub" style="max-width:640px;"></p>
+
+    <div class="lock-note" style="margin-top:8px;max-width:640px;">
+      <span>🔐</span>
+      <div>Necesitás una cuenta para votar: un email, un voto por categoría, por ronda. Es el precio de datos reales — no votos fantasma.</div>
+    </div>
+
+    <div class="pill-row" style="margin-top:24px;" id="category-filters"></div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div id="voting-sections"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  const phase = PI.getPhase();
+  let activeCategory = 'all';
+
+  function setup() {
+    const tag = document.getElementById('phase-tag');
+    const title = document.getElementById('page-title');
+    const sub = document.getElementById('page-sub');
+    tag.innerHTML = phaseBadge(phase);
+
+    if (phase === 'ronda1') {
+      title.textContent = 'Ronda 1 — Ayudá a tu creador a clasificar';
+      sub.textContent = 'Votá dentro de cada categoría. Los que más votos sumen pasan a la Ronda 2, donde se define al ganador.';
+    } else if (phase === 'ronda2') {
+      title.textContent = 'Ronda 2 — Elegí al ganador de cada categoría';
+      sub.textContent = 'Solo compiten los finalistas seleccionados por la audiencia en la Ronda 1. Este voto define al ganador.';
+    } else {
+      title.textContent = 'La votación está cerrada';
+      sub.textContent = 'Ya tenemos ganadores. Mirá el resultado final en el ranking.';
+    }
+
+    const filters = document.getElementById('category-filters');
+    filters.innerHTML = ['all', ...PI.getCategories().map(c=>c.id)].map(id => {
+      const label = id === 'all' ? 'Todas las categorías' : PI.getCategory(id).name;
+      return `<button class="filter-pill ${id==='all'?'active':''}" data-cat="${id}">${label}</button>`;
+    }).join('');
+    filters.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filters.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        render();
+      });
+    });
+
+    render();
+  }
+
+  function creatorCard(c, round) {
+    const voted = PI.hasVoted(round, c.category);
+    const votedForThis = PI.getVoteChoice(round, c.category) === c.id;
+    const votes = round === 'r1' ? c.round1Votes : c.round2Votes;
+    const cat = PI.getCategory(c.category);
+    return `
+    <div class="creator-card">
+      <div class="creator-top">
+        <div class="avatar" style="background:${catColorVar(c.category)}">${avatarInner(c)}</div>
+        <div>
+          <div class="creator-name">${c.name}</div>
+          <div class="creator-cat">${c.handle} · ${cat.name}</div>
+        </div>
+      </div>
+      <p style="font-size:0.85rem;margin:0;">${c.bio}</p>
+      <details>
+        <summary style="cursor:pointer;font-size:0.8rem;color:var(--gold);">Ver criterio de selección</summary>
+        <p style="font-size:0.8rem;margin-top:8px;">${c.why}</p>
+      </details>
+      <div>
+        <div class="vote-count">${votes.toLocaleString('es-AR')}</div>
+        <div class="vote-label">Votos ${round === 'r1' ? 'Ronda 1' : 'Ronda 2'}</div>
+      </div>
+      <div class="creator-actions">
+        <button class="btn ${votedForThis ? 'btn-outline-gold' : 'btn-primary'} btn-sm btn-block" ${voted ? 'disabled' : ''} onclick="vote('${round}','${c.category}','${c.id}')">
+          ${votedForThis ? '✓ Votaste por acá' : (voted ? 'Ya votaste en esta categoría' : 'Votar')}
+        </button>
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    const wrap = document.getElementById('voting-sections');
+    if (phase === 'resultados') {
+      wrap.innerHTML = `<div class="card" style="text-align:center;">
+        <div style="font-size:2.2rem;">🏆</div>
+        <h3>Los ganadores ya están definidos</h3>
+        <p>Mirá el detalle completo en el <a href="ranking.html" style="color:var(--gold);">ranking público</a>.</p>
+        <a href="ranking.html" class="btn btn-primary">Ver ganadores</a>
+      </div>`;
+      return;
+    }
+
+    const round = phase === 'ronda1' ? 'r1' : 'r2';
+    const cats = PI.getCategories().filter(c => activeCategory === 'all' || c.id === activeCategory);
+    wrap.innerHTML = cats.map(cat => {
+      const list = round === 'r1'
+        ? PI.getCreators().filter(c => c.category === cat.id).sort((a,b)=>b.round1Votes-a.round1Votes)
+        : PI.getFinalists(cat.id);
+      return `
+        <div style="margin-bottom:48px;">
+          <h3 style="display:flex;align-items:center;gap:10px;">
+            <span style="width:10px;height:10px;border-radius:3px;background:${catColorVar(cat.id)};display:inline-block;"></span>
+            ${cat.name}
+            ${round === 'r2' ? '<span class="badge badge-finalist">Solo finalistas</span>' : ''}
+          </h3>
+          <div class="grid grid-3">
+            ${list.length ? list.map(c => creatorCard(c, round)).join('') : '<p class="muted">Todavía no hay creadores inscriptos en esta categoría.</p>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function vote(round, categoryId, creatorId) {
+    requireAuthThen(() => {
+      const res = PI.castVote(round, categoryId, creatorId);
+      if (res.ok) {
+        toast('¡Voto registrado! Gracias por participar.', 'success');
+        render();
+      } else if (res.error === 'already') {
+        toast('Ya votaste en esta categoría para esta ronda.', 'error');
+      } else {
+        toast('Necesitás iniciar sesión para votar.', 'error');
+      }
+    });
+  }
+
+  setup();
+</script>
+</body>
+</html>

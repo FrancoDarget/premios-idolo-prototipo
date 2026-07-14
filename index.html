@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Premios Idolo — Los Premios de la Comunidad</title>
+<link rel="stylesheet" href="design.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Inicio</a>
+      <a href="ranking.html">Ranking en vivo</a>
+      <a href="votar.html">Votar</a>
+      <a href="criterios.html">Criterios</a>
+      <a href="sponsors.html">Sponsors</a>
+    </div>
+    <div class="nav-cta">
+      <span id="session-chip"></span>
+      <a href="inscripcion.html" class="btn btn-primary btn-sm">Inscribir mi perfil</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow">✨ Edición 2026</div>
+    <h1 style="margin-top:16px;max-width:780px;">Los premios que elige la audiencia, no un jurado a puertas cerradas.</h1>
+    <p style="max-width:620px;font-size:1.08rem;">Cualquier creador se inscribe. Su comunidad vota para clasificarlo. Los mejores de cada categoría pasan a la final, y el público vuelve a votar para coronar al ganador. Todo el conteo, en vivo y público.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;">
+      <a href="inscripcion.html" class="btn btn-primary">Inscribir mi perfil como creador</a>
+      <a href="votar.html" class="btn btn-ghost">Ir a votar ahora</a>
+    </div>
+  </div>
+</header>
+
+<section id="como-funciona">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Cómo funciona</div>
+      <h2 style="margin-top:12px;">Dos rondas de votación, cero letra chica.</h2>
+      <p>Cada etapa está pensada para generar expectativa antes del evento y para que cada voto se sienta real.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px;">Paso 1</div>
+        <h3>Inscripción abierta</h3>
+        <p>Cualquier creador se registra con su perfil, categoría y comunidad. Sin invitación, sin filtro previo.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px;">Paso 2</div>
+        <h3>Ronda 1: clasificación</h3>
+        <p>Su audiencia vota para ayudarlo a pasar a la siguiente ronda. Esto no solo mejora la selección: genera ruido antes de que arranque el evento.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px;">Paso 3</div>
+        <h3>Ronda 2: la final</h3>
+        <p>Con los finalistas ya definidos por categoría, se abre una segunda votación para elegir al ganador de cada una.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:14px;">Paso 4</div>
+        <h3>Ranking público</h3>
+        <p>En todo momento hay una tabla pública con los votos de cada creador. Cuando la gente ve que su voto suma, se compromete más.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+      <div>
+        <div class="eyebrow">Cuentas verificadas</div>
+        <h3 style="margin-top:12px;">Para votar, cuenta obligatoria.</h3>
+        <p style="max-width:520px;">Sí, molesta un poco. Pero es el precio de tener datos reales — no votos fantasma. Cada cuenta vota una sola vez por categoría, por ronda.</p>
+      </div>
+      <a href="votar.html" class="btn btn-outline-gold">Crear cuenta y votar</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="eyebrow">Ranking en vivo</div>
+        <h2 style="margin-top:12px;">Así se ve el conteo público ahora mismo</h2>
+      </div>
+      <a href="ranking.html" class="btn btn-ghost btn-sm">Ver tabla completa →</a>
+    </div>
+    <div id="home-ranking-preview" class="grid grid-4"></div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:linear-gradient(140deg, rgba(161,109,0,0.12), var(--surface));">
+      <div>
+        <div class="eyebrow">Para sponsors</div>
+        <h3 style="margin-top:12px;">Toda la data que hoy están regalando gratis.</h3>
+        <p style="max-width:560px;">Visitas por creador, cuentas generadas, votos totales por ronda y por categoría — en un dashboard, no en un PDF de cierre de evento.</p>
+      </div>
+      <a href="sponsors.html" class="btn btn-primary">Ver dashboard de sponsors</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  function renderHomePreview() {
+    const creators = PI.getCreators();
+    const wrap = document.getElementById('home-ranking-preview');
+    const top = PI.getCategories().map(cat => {
+      const best = creators.filter(c => c.category === cat.id).sort((a,b)=>b.round1Votes-a.round1Votes)[0];
+      return { cat, best };
+    });
+    wrap.innerHTML = top.map(({cat, best}) => `
+      <div class="creator-card">
+        <div class="creator-cat">${cat.name}</div>
+        <div class="creator-top">
+          <div class="avatar" style="background:${catColorVar(cat.id)}">${avatarInner(best)}</div>
+          <div>
+            <div class="creator-name">${best.name}</div>
+            <div class="creator-cat">${best.handle}</div>
+          </div>
+        </div>
+        <div>
+          <div class="vote-count">${best.round1Votes.toLocaleString('es-AR')}</div>
+          <div class="vote-label">Votos — Ronda 1</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderHomePreview();
+</script>
+</body>
+</html>

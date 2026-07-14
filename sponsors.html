@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard de Sponsors — Premios Idolo</title>
+<link rel="stylesheet" href="design.css" />
+<style>
+  .viz-root {
+    --surface-1: var(--surface);
+    --text-primary: var(--ink-primary);
+    --text-secondary: var(--ink-secondary);
+    --text-muted: var(--ink-muted);
+    --grid-line: var(--border);
+  }
+  .hbar-row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .hbar-row .name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbar-track { height: 10px; border-radius: 999px; background: rgba(11,11,11,0.06); position: relative; }
+  .hbar-fill { height: 100%; border-radius: 999px; }
+  .hbar-value { font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-secondary); }
+  .legend-row { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--ink-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+  .grouped-bar-row { margin-bottom: 20px; }
+  .grouped-bar-row .cat-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; display:flex; justify-content:space-between; }
+  .grouped-track { display: flex; flex-direction: column; gap: 4px; }
+  .grouped-seg { height: 10px; border-radius: 999px; background: rgba(11,11,11,0.06); position: relative; overflow: hidden; }
+  .grouped-seg .fill { height: 100%; border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="ranking.html">Ranking en vivo</a>
+      <a href="votar.html">Votar</a>
+      <a href="criterios.html">Criterios</a>
+      <a href="sponsors.html" class="active">Sponsors</a>
+    </div>
+    <div class="nav-cta"><span id="session-chip"></span></div>
+  </div>
+</nav>
+
+<div id="gate" class="container" style="max-width:420px;padding-top:90px;">
+  <div class="card" style="text-align:center;">
+    <div class="eyebrow">Acceso sponsors</div>
+    <h3 style="margin-top:14px;">Dashboard exclusivo para marcas auspiciantes</h3>
+    <p>Ingresá la clave que te compartimos por email para ver métricas en vivo.</p>
+    <div class="field" style="text-align:left;">
+      <label>Clave de acceso</label>
+      <input type="password" id="gate-pass" placeholder="••••••••" />
+      <div class="hint">Demo: usá <strong>sponsor123</strong></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="unlockDashboard()">Entrar al dashboard</button>
+  </div>
+</div>
+
+<div id="dashboard" style="display:none;">
+<section style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Dashboard de sponsors</div>
+    <h1 style="margin-top:14px;font-size:2.2rem;">La data que antes se regalaba gratis</h1>
+    <p style="max-width:640px;">Visitas por creador, cuentas generadas, votos por ronda y por categoría — actualizado en vivo, no en un reporte de cierre.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="grid grid-4" id="stat-tiles"></div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card viz-root">
+        <h3 style="margin-bottom:4px;">Visitas por creador</h3>
+        <p class="muted" style="font-size:0.82rem;margin-top:0;">Top 8 perfiles con más tráfico</p>
+        <div id="visits-chart" style="margin-top:20px;"></div>
+      </div>
+      <div class="card viz-root">
+        <h3 style="margin-bottom:4px;">Votos por categoría</h3>
+        <p class="muted" style="font-size:0.82rem;margin-top:0;">Ronda 1 vs. Ronda 2</p>
+        <div class="legend-row" style="margin-top:20px;">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--cat-1);"></span> Ronda 1</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--cat-6);"></span> Ronda 2</div>
+        </div>
+        <div id="category-chart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="container">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="eyebrow">Detalle por creador</div>
+        <h2 style="margin-top:12px;">Toda la métrica, fila por fila</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="exportCsv()">⤓ Exportar CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Creador</th>
+            <th>Categoría</th>
+            <th>Visitas</th>
+            <th>Votos Ronda 1</th>
+            <th>Votos Ronda 2</th>
+            <th>Conversión visita→voto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="detail-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  function unlockDashboard() {
+    const val = document.getElementById('gate-pass').value;
+    if (val === 'sponsor123') {
+      sessionStorage.setItem('pi_sponsor_ok', '1');
+      showDashboard();
+    } else {
+      toast('Clave incorrecta. Probá con sponsor123.', 'error');
+    }
+  }
+
+  function ensureVisitsSeed() {
+    const creators = PI.getCreators();
+    const visits = PI.getVisits();
+    let changed = false;
+    creators.forEach(c => {
+      if (!visits[c.id]) {
+        const base = (c.round1Votes + c.round2Votes) * 6;
+        const hash = c.id.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+        visits[c.id] = Math.max(base + (hash % 400) + 80, 90);
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(PI.KEYS.visits, JSON.stringify(visits));
+  }
+
+  function showDashboard() {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    ensureVisitsSeed();
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    const creators = PI.getCreators();
+    const visits = PI.getVisits();
+    const users = PI.getUsers();
+    const totalVotes = creators.reduce((s, c) => s + c.round1Votes + c.round2Votes, 0);
+    const totalVisits = Object.values(visits).reduce((s, v) => s + v, 0);
+
+    document.getElementById('stat-tiles').innerHTML = `
+      <div class="stat-tile">
+        <div class="label">Cuentas generadas</div>
+        <div class="value">${users.length.toLocaleString('es-AR')}</div>
+        <div class="delta up">▲ cuentas verificadas por email</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">Votos totales</div>
+        <div class="value">${totalVotes.toLocaleString('es-AR')}</div>
+        <div class="delta up">▲ ronda 1 + ronda 2</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">Visitas totales</div>
+        <div class="value">${totalVisits.toLocaleString('es-AR')}</div>
+        <div class="delta up">▲ across ${creators.length} perfiles</div>
+      </div>
+      <div class="stat-tile">
+        <div class="label">Creadores inscriptos</div>
+        <div class="value">${creators.length.toLocaleString('es-AR')}</div>
+        <div class="delta up">▲ en ${PI.getCategories().length} categorías</div>
+      </div>
+    `;
+
+    const topVisits = creators.slice().sort((a,b) => (visits[b.id]||0) - (visits[a.id]||0)).slice(0, 8);
+    const maxVisit = Math.max(...topVisits.map(c => visits[c.id] || 0), 1);
+    document.getElementById('visits-chart').innerHTML = topVisits.map(c => `
+      <div class="hbar-row">
+        <div class="name">${c.name}</div>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${(visits[c.id]/maxVisit*100).toFixed(1)}%;background:${catColorVar(c.category)};"></div></div>
+        <div class="hbar-value">${(visits[c.id]||0).toLocaleString('es-AR')}</div>
+      </div>
+    `).join('');
+
+    const catStats = PI.getCategories().map(cat => {
+      const list = creators.filter(c => c.category === cat.id);
+      return {
+        cat,
+        r1: list.reduce((s,c)=>s+c.round1Votes,0),
+        r2: list.reduce((s,c)=>s+c.round2Votes,0),
+      };
+    });
+    const maxCatVote = Math.max(...catStats.map(c => Math.max(c.r1, c.r2)), 1);
+    document.getElementById('category-chart').innerHTML = catStats.map(({cat, r1, r2}) => `
+      <div class="grouped-bar-row">
+        <div class="cat-label"><span>${cat.name}</span></div>
+        <div class="grouped-track">
+          <div class="grouped-seg"><div class="fill" style="width:${(r1/maxCatVote*100).toFixed(1)}%;background:var(--cat-1);"></div></div>
+          <div class="grouped-seg"><div class="fill" style="width:${(r2/maxCatVote*100).toFixed(1)}%;background:var(--cat-6);"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--ink-muted);margin-top:4px;">
+          <span>R1: ${r1.toLocaleString('es-AR')}</span><span>R2: ${r2.toLocaleString('es-AR')}</span>
+        </div>
+      </div>
+    `).join('');
+
+    const finalistSets = {};
+    PI.getCategories().forEach(cat => finalistSets[cat.id] = new Set(PI.getFinalists(cat.id).map(f=>f.id)));
+    const phase = PI.getPhase();
+
+    document.getElementById('detail-body').innerHTML = creators
+      .slice()
+      .sort((a,b) => (visits[b.id]||0) - (visits[a.id]||0))
+      .map(c => {
+        const cat = PI.getCategory(c.category);
+        const v = visits[c.id] || 0;
+        const totalV = c.round1Votes + c.round2Votes;
+        const conv = v ? ((totalV / v) * 100).toFixed(1) + '%' : '—';
+        const isFinalist = finalistSets[c.category].has(c.id);
+        let status = phase === 'ronda1' ? '<span class="badge badge-live"><span class="dot"></span>En carrera</span>'
+          : (isFinalist ? '<span class="badge badge-finalist">Finalista</span>' : '<span class="badge badge-closed">No clasificó</span>');
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div class="avatar" style="width:28px;height:28px;font-size:0.68rem;background:${catColorVar(c.category)}">${avatarInner(c)}</div>
+                <span style="font-weight:700;">${c.name}</span>
+              </div>
+            </td>
+            <td>${cat.name}</td>
+            <td>${v.toLocaleString('es-AR')}</td>
+            <td>${c.round1Votes.toLocaleString('es-AR')}</td>
+            <td>${isFinalist ? c.round2Votes.toLocaleString('es-AR') : '—'}</td>
+            <td>${conv}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      }).join('');
+  }
+
+  function exportCsv() {
+    const creators = PI.getCreators();
+    const visits = PI.getVisits();
+    const rows = [['Creador','Categoria','Visitas','VotosRonda1','VotosRonda2']];
+    creators.forEach(c => rows.push([c.name, PI.getCategory(c.category).name, visits[c.id]||0, c.round1Votes, c.round2Votes]));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'premios-idolo-metricas.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('CSV exportado.', 'success');
+  }
+
+  if (sessionStorage.getItem('pi_sponsor_ok') === '1') showDashboard();
+</script>
+</body>
+</html>

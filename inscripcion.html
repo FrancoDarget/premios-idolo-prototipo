@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inscribí tu perfil — Premios Idolo</title>
+<link rel="stylesheet" href="design.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="ranking.html">Ranking en vivo</a>
+      <a href="votar.html">Votar</a>
+      <a href="criterios.html">Criterios</a>
+      <a href="sponsors.html">Sponsors</a>
+    </div>
+    <div class="nav-cta">
+      <span id="session-chip"></span>
+      <a href="inscripcion.html" class="btn btn-primary btn-sm">Inscribir mi perfil</a>
+    </div>
+  </div>
+</nav>
+
+<section style="padding-bottom:0;">
+  <div class="container" style="max-width:720px;">
+    <div class="eyebrow">Inscripción de creadores</div>
+    <h1 style="margin-top:14px;font-size:2.2rem;">Registrá tu perfil para la Ronda 1</h1>
+    <p>Cualquier creador puede inscribirse. No hay invitación ni filtro previo: tu comunidad decide si pasás de ronda. Revisá los <a href="criterios.html" style="color:var(--gold);text-decoration:underline;">criterios de selección</a> antes de enviar tu postulación.</p>
+  </div>
+</section>
+
+<section style="padding-top:24px;">
+  <div class="container" style="max-width:720px;">
+    <div id="closed-notice" class="lock-note" style="display:none;margin-bottom:24px;">
+      <span>🔒</span>
+      <div>
+        <strong>La inscripción está cerrada por ahora.</strong><br/>
+        Estamos en <span id="closed-phase-label"></span>. Podés ver el estado de los creadores en el <a href="ranking.html" style="color:var(--gold);">ranking público</a>.
+      </div>
+    </div>
+
+    <form id="signup-form" class="card">
+      <div class="field">
+        <label>Nombre o nombre artístico</label>
+        <input type="text" id="f-name" placeholder="Ej: Vale Trend" required />
+      </div>
+      <div class="field">
+        <label>Usuario / handle público</label>
+        <input type="text" id="f-handle" placeholder="Ej: @valetrend" required />
+        <div class="hint">Así te van a ver en el ranking y en la boleta de votación.</div>
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="f-category" required></select>
+      </div>
+      <div class="field">
+        <label>Contame de tu contenido (se muestra públicamente)</label>
+        <textarea id="f-bio" placeholder="Frecuencia de publicación, tipo de contenido, comunidad..."></textarea>
+      </div>
+      <div class="field">
+        <label>¿Por qué merecés pasar de ronda? (opcional, también público)</label>
+        <textarea id="f-why" placeholder="Esto aparece en tu ficha de 'criterio de selección' para que la audiencia entienda tu postulación."></textarea>
+      </div>
+      <div class="field">
+        <div class="checkbox-row">
+          <input type="checkbox" id="f-terms" required />
+          <label style="margin:0;font-weight:500;color:var(--ink-secondary);" for="f-terms">
+            Acepto que mi perfil y mis métricas de votos sean públicos, y entiendo el criterio de selección explicado en <a href="criterios.html" style="color:var(--gold);">esta página</a>. Cero letra chica.
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Enviar postulación</button>
+    </form>
+
+    <div id="success-card" class="card" style="display:none;text-align:center;">
+      <div style="font-size:2.4rem;">🎉</div>
+      <h3>¡Postulación recibida!</h3>
+      <p>Tu perfil ya está activo en la <a href="ranking.html" style="color:var(--gold);">tabla pública de Ronda 1</a>. Compartí tu página con tu comunidad para sumar votos.</p>
+      <a href="ranking.html" class="btn btn-primary">Ver mi perfil en el ranking</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  const catSelect = document.getElementById('f-category');
+  catSelect.innerHTML = PI.getCategories().map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  const phase = PI.getPhase();
+  if (phase !== 'ronda1') {
+    document.getElementById('closed-notice').style.display = 'flex';
+    document.getElementById('closed-phase-label').textContent = PHASE_LABELS[phase];
+    document.getElementById('signup-form').querySelectorAll('input, textarea, select, button').forEach(el => el.disabled = true);
+  }
+
+  document.getElementById('signup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('f-name').value.trim();
+    const handle = document.getElementById('f-handle').value.trim();
+    const category = catSelect.value;
+    const bio = document.getElementById('f-bio').value.trim() || 'Sin descripción todavía.';
+    const why = document.getElementById('f-why').value.trim();
+    if (!name || !handle) { toast('Completá nombre y usuario.', 'error'); return; }
+    PI.registerCreator({ name, handle: handle.startsWith('@') ? handle : '@' + handle, category, bio, why });
+    document.getElementById('signup-form').style.display = 'none';
+    document.getElementById('success-card').style.display = 'block';
+  });
+</script>
+</body>
+</html>

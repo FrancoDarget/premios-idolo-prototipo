@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Criterios de selección — Premios Idolo</title>
+<link rel="stylesheet" href="design.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="ranking.html">Ranking en vivo</a>
+      <a href="votar.html">Votar</a>
+      <a href="criterios.html" class="active">Criterios</a>
+      <a href="sponsors.html">Sponsors</a>
+    </div>
+    <div class="nav-cta">
+      <span id="session-chip"></span>
+      <a href="inscripcion.html" class="btn btn-primary btn-sm">Inscribir mi perfil</a>
+    </div>
+  </div>
+</nav>
+
+<section style="padding-bottom:0;">
+  <div class="container" style="max-width:760px;">
+    <div class="eyebrow">Transparencia</div>
+    <h1 style="margin-top:14px;font-size:2.2rem;">Cómo se elige a los ganadores. Cero letra chica.</h1>
+    <p>Todo lo que decide quién avanza y quién gana está acá, en una sola página, antes de que empiece el evento — no después.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container" style="max-width:760px;">
+    <div class="progress-steps">
+      <div class="step done">1 · Inscripción</div><span class="sep">→</span>
+      <div class="step done">2 · Ronda 1: voto de audiencia</div><span class="sep">→</span>
+      <div class="step done">3 · Top 3 por categoría clasifica</div><span class="sep">→</span>
+      <div class="step current">4 · Ronda 2: se define el ganador</div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>1. Cualquiera se puede inscribir</h3>
+      <p>No hay invitación, comité de admisión ni curaduría previa. Cualquier creador completa el formulario de inscripción con su perfil, categoría y una breve descripción de su contenido. Eso es todo lo que se necesita para entrar en la Ronda 1.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>2. Ronda 1 — clasifica el 100% del voto de la audiencia</h3>
+      <p>No hay jurado ni ponderación oculta: el orden lo define exclusivamente la cantidad de votos que cada creador recibe de cuentas verificadas. Un voto, una cuenta, una vez por categoría.</p>
+      <ul class="criteria-list">
+        <li><strong>100% voto del público.</strong> Sin comité, sin curaduría, sin "voto de calidad" adicional.</li>
+        <li><strong>Un voto por cuenta, por categoría, por ronda.</strong> Verificado por email.</li>
+        <li><strong>Ventana de tiempo fija.</strong> Se anuncia la fecha de cierre con anticipación en esta misma página.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>3. ¿Quién pasa a la Ronda 2?</h3>
+      <p>Al cerrar la Ronda 1, <strong>los 3 creadores con más votos de cada categoría</strong> quedan como finalistas. No hay excepciones, wildcards ni invitaciones de último momento. El corte es público y se puede auditar en el <a href="ranking.html" style="color:var(--gold);">ranking</a> en cualquier momento.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>4. Ronda 2 — se define el ganador de cada categoría</h3>
+      <p>Los 3 finalistas de cada categoría vuelven a competir por el voto del público, esta vez para definir directamente al ganador. El conteo de la Ronda 1 no se arrastra: la Ronda 2 empieza en cero para que cada finalista tenga la misma oportunidad.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>5. Por qué pedimos una cuenta para votar</h3>
+      <p>Cada voto requiere una cuenta con email verificado. Es una fricción a propósito: así evitamos bots y votos duplicados, y los números que ves en el ranking —y que reciben los sponsors— son reales, no inflados.</p>
+    </div>
+
+    <div class="lock-note">
+      <span>📌</span>
+      <div>¿Tenés dudas sobre tu categoría o tu conteo de votos? Todo el detalle por creador está disponible en su ficha dentro de <a href="votar.html" style="color:var(--gold);">la página de votación</a>, en "Ver criterio de selección".</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

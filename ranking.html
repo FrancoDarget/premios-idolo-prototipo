@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ranking en vivo — Premios Idolo</title>
+<link rel="stylesheet" href="design.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container inner">
+    <a href="index.html" class="brand"><span class="mark">👑</span> Premios Idolo</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="ranking.html" class="active">Ranking en vivo</a>
+      <a href="votar.html">Votar</a>
+      <a href="criterios.html">Criterios</a>
+      <a href="sponsors.html">Sponsors</a>
+    </div>
+    <div class="nav-cta">
+      <span id="session-chip"></span>
+      <a href="inscripcion.html" class="btn btn-primary btn-sm">Inscribir mi perfil</a>
+    </div>
+  </div>
+</nav>
+
+<section style="padding-bottom:0;">
+  <div class="container">
+    <div id="phase-tag"></div>
+    <h1 style="margin-top:14px;font-size:2.2rem;">Tabla pública de votos</h1>
+    <p style="max-width:640px;">Cada voto queda reflejado acá al instante, por creador y por categoría. Nada de resultados sorpresa el día del evento.</p>
+    <div class="pill-row" style="margin-top:20px;" id="category-filters"></div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="table-head"></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <div class="brand"><span class="mark" style="width:26px;height:26px;font-size:0.85rem;">👑</span> Premios Idolo</div>
+    <div class="muted" style="font-size:0.8rem;max-width:520px;text-align:right;">Maqueta de demostración — nombres, categorías y votos son simulados. Fotos de perfil: Wikimedia Commons (CC BY / CC BY-SA).</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  const phase = PI.getPhase();
+  let activeCategory = 'all';
+
+  document.getElementById('phase-tag').innerHTML = phaseBadge(phase);
+
+  const filters = document.getElementById('category-filters');
+  filters.innerHTML = ['all', ...PI.getCategories().map(c=>c.id)].map(id => {
+    const label = id === 'all' ? 'Todas las categorías' : PI.getCategory(id).name;
+    return `<button class="filter-pill ${id==='all'?'active':''}" data-cat="${id}">${label}</button>`;
+  }).join('');
+  filters.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filters.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat;
+      render();
+    });
+  });
+
+  function render() {
+    const showR2 = phase !== 'ronda1';
+    const head = document.getElementById('table-head');
+    head.innerHTML = `
+      <th>#</th>
+      <th>Creador</th>
+      <th>Categoría</th>
+      <th>Votos Ronda 1</th>
+      ${showR2 ? '<th>Votos Ronda 2</th>' : ''}
+      <th>Estado</th>
+    `;
+
+    const cats = PI.getCategories().filter(c => activeCategory === 'all' || c.id === activeCategory);
+    const rows = [];
+
+    cats.forEach(cat => {
+      let list = PI.getCreators().filter(c => c.category === cat.id);
+      const finalistIds = new Set(PI.getFinalists(cat.id).map(f => f.id));
+      const winner = phase === 'resultados' ? PI.getWinner(cat.id) : null;
+
+      list = list.sort((a, b) => {
+        if (showR2 && (b.round2Votes - a.round2Votes) !== 0) return b.round2Votes - a.round2Votes;
+        return b.round1Votes - a.round1Votes;
+      });
+
+      list.forEach((c, i) => {
+        let statusBadge = '';
+        if (winner && winner.id === c.id) statusBadge = '<span class="badge badge-winner">🏆 Ganador</span>';
+        else if (phase !== 'ronda1' && finalistIds.has(c.id)) statusBadge = '<span class="badge badge-finalist">Finalista</span>';
+        else if (phase !== 'ronda1') statusBadge = '<span class="badge badge-closed">No clasificó</span>';
+        else statusBadge = '<span class="badge badge-live"><span class="dot"></span>En carrera</span>';
+
+        rows.push(`
+          <tr>
+            <td class="rank-cell ${i===0?'rank-1':''}">${i+1}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar" style="width:34px;height:34px;font-size:0.8rem;background:${catColorVar(c.category)}">${avatarInner(c)}</div>
+                <div>
+                  <div style="font-weight:700;">${c.name}</div>
+                  <div class="muted" style="font-size:0.78rem;">${c.handle}</div>
+                </div>
+              </div>
+            </td>
+            <td>${cat.name}</td>
+            <td>${c.round1Votes.toLocaleString('es-AR')}</td>
+            ${showR2 ? `<td>${finalistIds.has(c.id) ? c.round2Votes.toLocaleString('es-AR') : '—'}</td>` : ''}
+            <td>${statusBadge}</td>
+          </tr>
+        `);
+      });
+    });
+
+    document.getElementById('table-body').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px;">Todavía no hay creadores inscriptos.</td></tr>';
+  }
+
+  render();
+</script>
+</body>
+</html>
